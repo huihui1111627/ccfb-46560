@@ -16,3 +16,6 @@ node_modules/
 __pycache__/
 .venv/
 venv/
+
+# local WAL data directory
+data/

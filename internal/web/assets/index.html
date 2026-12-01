@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>虫草收购站 · 触发器连锁执行台</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">虫</div>
+    <div>
+      <h1>虫草收购站 · 触发器连锁执行台</h1>
+      <p class="subtitle">执行一条语句，看清整条连锁：哪个触发器、改了哪些行、提交还是回滚</p>
+    </div>
+  </div>
+  <div class="config-box">
+    <label class="cfg-item" title="触发器嵌套语句帧的最大层数；超过即在该层失败并整体回滚">
+      <span>嵌套深度上限</span>
+      <input id="depthLimit" type="number" min="1" max="200" value="32">
+    </label>
+    <label class="cfg-item cfg-check" title="关闭时，SET 后值与旧值相等不算“变更”，OF 列过滤不触发；开启时只要出现在 SET 中就算">
+      <input id="sameValue" type="checkbox">
+      <span>同值修改也算改动</span>
+    </label>
+    <button id="resetBtn" class="btn btn-ghost" title="删除 WAL 并重新载入虫草演示数据">↺ 重置演示数据</button>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="panel editor-panel">
+    <div class="panel-head">
+      <h2>语句输入</h2>
+      <div class="editor-actions">
+        <span class="hint">Ctrl/⌘ + Enter 执行</span>
+        <button id="runBtn" class="btn btn-primary">▶ 执行语句</button>
+      </div>
+    </div>
+    <textarea id="sqlEditor" spellcheck="false" placeholder="输入一条 SQL 语句，例如：&#10;UPDATE 收购单 SET 重量 = 重量 + 5 WHERE 单号 = 'SG-2026-001';"></textarea>
+    <div class="scenario-head">演示场景（点击载入并执行）</div>
+    <div id="scenarioList" class="scenario-list"></div>
+  </section>
+
+  <section class="panel result-panel">
+    <div id="statusBanner" class="banner banner-idle">
+      <span class="banner-icon">●</span>
+      <span id="bannerText">尚未执行 —— 选择左侧场景，或直接编写语句后点击执行</span>
+    </div>
+
+    <div id="errorChain" class="error-chain" hidden></div>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="trace">连锁轨迹</button>
+      <button class="tab" data-tab="tables">表数据 <span id="tableCount" class="tab-badge"></span></button>
+      <button class="tab" data-tab="triggers">触发器 <span id="trigCount" class="tab-badge"></span></button>
+      <button class="tab" data-tab="wal">持久化日志</button>
+    </nav>
+
+    <div class="tab-body">
+      <div id="tab-trace" class="tab-pane active">
+        <div id="traceSummary" class="trace-summary" hidden></div>
+        <div id="traceTree" class="trace-tree"></div>
+        <div id="traceEmpty" class="empty-hint">执行后，这里会按层级展开每一步：用户语句 → 触发器 → 触发器内语句 → 下一级触发器……</div>
+      </div>
+
+      <div id="tab-tables" class="tab-pane">
+        <div id="tableTabs" class="table-tabs"></div>
+        <div id="tableView" class="table-view"></div>
+      </div>
+
+      <div id="tab-triggers" class="tab-pane">
+        <div id="triggerList" class="trigger-list"></div>
+      </div>
+
+      <div id="tab-wal" class="tab-pane">
+        <div class="wal-head">
+          <span id="walPath" class="wal-path"></span>
+          <button id="refreshWal" class="btn btn-small">刷新</button>
+        </div>
+        <div id="walList" class="wal-list"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
